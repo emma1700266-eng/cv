@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>軟體工程師個人簡介｜Web & 後端服務開發</title>
+  <!-- 載入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 載入 Inter 與 JetBrains Mono 字體 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* 音樂播放時的等化器律動動畫 */
+    @keyframes eq-bounce {
+      0%, 100% { height: 28%; }
+      50% { height: 100%; }
+    }
+    .eq-bar-1 { animation: eq-bounce 0.85s ease-in-out infinite; }
+    .eq-bar-2 { animation: eq-bounce 0.65s ease-in-out 0.15s infinite; }
+    .eq-bar-3 { animation: eq-bounce 0.95s ease-in-out 0.3s infinite; }
+
+    /* 細緻網格背景裝飾 */
+    .bg-grid-pattern {
+      background-size: 32px 32px;
+      background-image:
+        linear-gradient(to right, rgba(148, 163, 184, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 bg-grid-pattern transition-colors duration-300 selection:bg-indigo-500/20">
+
+  <!-- 隱藏的媒體播放器（支援 mp4 音軌作為背景音樂播放） -->
+  <video
+    id="bg-music-player"
+    src="https://img.ai365.fans/artworks/98b3676a-eff0-4056-a68d-e948308c04a6/lpaensuhqz.mp4"
+    loop
+    preload="metadata"
+    playsinline
+    class="hidden"
+  ></video>
+
+  <!-- 輕量提示框（取代 alert） -->
+  <div
+    id="toast-banner"
+    role="status"
+    class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full text-xs sm:text-sm font-medium bg-slate-900 dark:bg-indigo-500 text-white shadow-xl"
+  ></div>
+
+  <!-- 頂部懸浮導覽列 -->
+  <header class="sticky top-0 z-40 w-full backdrop-blur-xl bg-white/80 dark:bg-slate-950/80 border-b border-slate-200/80 dark:border-slate-800/80 transition-colors">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- 品牌識別 -->
+      <a href="#top" class="flex items-center gap-2.5 group">
+        <span class="w-8 h-8 rounded-xl bg-indigo-600 dark:bg-indigo-500 text-white font-mono font-bold text-xs flex items-center justify-center shadow-sm group-hover:scale-105 transition">
+          &lt;/&gt;
+        </span>
+        <span class="font-bold text-sm sm:text-base tracking-tight">
+          Software Engineer
+        </span>
+      </a>
+
+      <!-- 桌機版快速錨點 -->
+      <nav aria-label="頁面導覽" class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600 dark:text-slate-300">
+        <a href="#about" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition">身份背景</a>
+        <a href="#responsibilities" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition">職責貢獻</a>
+        <a href="#skills" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition">專業技能</a>
+      </nav>
+
+      <!-- 右側功能控制區：背景音樂開關 + 深淺色主題切換 + 預約面試 -->
+      <div class="flex items-center gap-2 sm:gap-2.5">
+        <!-- 背景音樂開關按鈕 -->
+        <button
+          id="music-toggle-btn"
+          type="button"
+          aria-pressed="false"
+          aria-label="切換背景音樂"
+          class="inline-flex items-center gap-2 px-3 py-2 sm:px-3.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-900 dark:hover:bg-slate-800 border border-slate-200/90 dark:border-slate-800 text-slate-700 dark:text-slate-200 transition cursor-pointer"
+        >
+          <!-- 動態音律條圖示 -->
+          <span id="music-eq-icon" class="w-3.5 h-3.5 flex items-end justify-center gap-0.5" aria-hidden="true">
+            <span class="w-0.5 h-1.5 bg-slate-400 dark:bg-slate-500 rounded-full"></span>
+            <span class="w-0.5 h-2.5 bg-slate-400 dark:bg-slate-500 rounded-full"></span>
+            <span class="w-0.5 h-1.5 bg-slate-400 dark:bg-slate-500 rounded-full"></span>
+          </span>
+          <span id="music-btn-label">音樂關</span>
+        </button>
+
+        <!-- 深色 / 淺色主題切換按鈕 -->
+        <button
+          id="theme-toggle-btn"
+          type="button"
+          aria-label="切換深色或淺色模式"
+          title="切換深色 / 淺色模式"
+          class="inline-flex items-center gap-1.5 p-2 sm:px-3 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-900 dark:hover:bg-slate-800 border border-slate-200/90 dark:border-slate-800 text-slate-700 dark:text-slate-200 transition cursor-pointer"
+        >
+          <span id="theme-icon-slot"></span>
+          <span id="theme-label" class="hidden sm:inline">深色</span>
+        </button>
+
+        <!-- 預約面試按鈕 -->
+        <button
+          id="book-interview-btn"
+          type="button"
+          aria-label="預約面試"
+          class="inline-flex items-center gap-1.5 px-3 py-2 sm:px-4 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap bg-indigo-600 hover:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-400 text-white shadow-sm transition cursor-pointer"
+        >
+          <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+          <span>預約面試</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主內容容器 -->
+  <main id="top" class="max-w-5xl mx-auto px-4 sm:px-6 py-10 sm:py-16 space-y-12 sm:space-y-16">
+
+    <!-- Hero 區塊：左側大字 Slogan 與身份背景 + 右側形象照（參考雙欄主視覺配置） -->
+    <section id="about" class="scroll-mt-24 relative overflow-hidden rounded-3xl bg-white dark:bg-slate-900/95 border border-slate-200/90 dark:border-slate-800 p-6 sm:p-10 md:p-12 shadow-sm">
+      <!-- 背景柔和光暈裝飾 -->
+      <div class="pointer-events-none absolute -top-24 -right-24 w-80 h-80 rounded-full bg-indigo-500/10 dark:bg-indigo-500/15 blur-3xl"></div>
+      <div class="pointer-events-none absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-sky-500/10 dark:bg-sky-500/10 blur-3xl"></div>
+
+      <div class="relative grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-10 items-center">
+        <!-- 左側：大字 Slogan + 身份背景說明 -->
+        <div class="md:col-span-7 space-y-5 text-left">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-indigo-50 dark:bg-slate-800/90 text-indigo-700 dark:text-sky-300 border border-indigo-200/70 dark:border-slate-700">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span>Web &amp; 後端服務開發｜雲端與 AI 技術應用</span>
+          </div>
+
+          <h1 class="text-3xl sm:text-4xl lg:text-[42px] font-extrabold tracking-tight leading-[1.2] text-slate-900 dark:text-white">
+            打造穩健可靠的後端架構，驅動
+            <span class="text-indigo-600 dark:text-sky-400">雲端與 AI 服務</span>
+            持續落地
+          </h1>
+
+          <div class="space-y-1.5 pt-1">
+            <p class="text-xs font-mono uppercase tracking-widest text-indigo-600 dark:text-sky-400 font-semibold">
+              身份背景 · IDENTITY
+            </p>
+            <p class="text-base sm:text-lg leading-relaxed text-slate-600 dark:text-slate-300">
+              專注於 <strong class="font-semibold text-slate-900 dark:text-white">Web 與後端服務開發</strong>的軟體工程師，具備不同類型專案的開發與維護經驗，現持續拓展 <strong class="font-semibold text-slate-900 dark:text-white">雲端與 AI 相關技術應用</strong>。
+            </p>
+          </div>
+
+          <!-- 核心技術關鍵字標籤 -->
+          <div class="pt-1 flex flex-wrap items-center gap-2">
+            <span class="px-3 py-1 rounded-xl text-xs font-mono font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200/60 dark:border-slate-700/70">JavaScript</span>
+            <span class="px-3 py-1 rounded-xl text-xs font-mono font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200/60 dark:border-slate-700/70">Node.js</span>
+            <span class="px-3 py-1 rounded-xl text-xs font-mono font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200/60 dark:border-slate-700/70">MySQL</span>
+            <span class="px-3 py-1 rounded-xl text-xs font-mono font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200/60 dark:border-slate-700/70">Python</span>
+            <span class="px-3 py-1 rounded-xl text-xs font-mono font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200/60 dark:border-slate-700/70">Cloud &amp; AI</span>
+          </div>
+        </div>
+
+        <!-- 右側：個人形象照框（帶外框光暈與浮動技術徽章） -->
+        <div class="md:col-span-5 flex justify-center md:justify-end">
+          <div class="relative w-full max-w-[320px] sm:max-w-[340px]">
+            <!-- 浮動技術徽章（呼應參考圖右上角卡片效果） -->
+            <div class="hidden sm:flex items-center gap-2.5 absolute -top-4 -right-3 z-10 px-3.5 py-2 rounded-2xl bg-white/95 dark:bg-slate-800/95 backdrop-blur-md border border-slate-200/90 dark:border-slate-700 shadow-lg">
+              <span class="w-7 h-7 rounded-xl bg-indigo-500/15 dark:bg-sky-400/15 text-indigo-600 dark:text-sky-400 flex items-center justify-center font-mono text-xs font-bold">
+                API
+              </span>
+              <div class="text-left leading-tight">
+                <div class="text-[10px] text-slate-500 dark:text-slate-400">核心專注</div>
+                <div class="text-xs font-bold text-slate-900 dark:text-white">系統穩定 · AI 實踐</div>
+              </div>
+            </div>
+
+            <!-- 形象照主框 -->
+            <div class="relative aspect-[4/5] w-full rounded-3xl overflow-hidden border-[6px] border-slate-100 dark:border-slate-800/90 shadow-2xl ring-1 ring-indigo-500/20 dark:ring-sky-400/25 bg-slate-200 dark:bg-slate-800">
+              <img
+                src="https://img.ai365.fans/cdn-cgi/image/width=1400,quality=90,format=auto/artworks/98b3676a-eff0-4056-a68d-e948308c04a6/0bmnmn06qfsn.jpeg"
+                alt="軟體工程師個人形象照"
+                onerror="this.onerror=null;this.src='https://placehold.co/600x750/1e293b/f8fafc?text=Engineer+Portrait';"
+                class="w-full h-full object-cover object-center transition duration-500 hover:scale-[1.03]"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 職責貢獻區塊 -->
+    <section id="responsibilities" class="scroll-mt-24 rounded-3xl bg-white dark:bg-slate-900/90 border border-slate-200/90 dark:border-slate-800 p-6 sm:p-10 shadow-sm space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-4">
+        <div>
+          <p class="text-xs font-mono uppercase tracking-widest text-indigo-600 dark:text-indigo-400 font-semibold">
+            RESPONSIBILITIES &amp; IMPACT
+          </p>
+          <h2 class="text-xl sm:text-2xl font-bold tracking-tight mt-1">
+            職責貢獻
+          </h2>
+        </div>
+        <span class="text-xs font-medium text-slate-400 dark:text-slate-500">
+          穩定運作・資料正確・持續演進
+        </span>
+      </div>
+
+      <p class="text-base sm:text-lg leading-relaxed text-slate-700 dark:text-slate-200">
+        負責後端功能開發、既有系統維護與外部第三方 API 串接。重視系統穩定度、環境版本更新與資料正確性，確保日常服務穩定運作。
+      </p>
+
+      <!-- 職責重點三欄卡片（手機單欄、平板／電腦三欄） -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-1">
+        <div class="rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-800 p-5 space-y-2">
+          <div class="w-9 h-9 rounded-xl bg-indigo-100 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2" />
+            </svg>
+          </div>
+          <h3 class="font-bold text-base">後端功能與 API 串接</h3>
+          <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+            規劃並實作核心後端邏輯，整合外部第三方 API 服務，打通跨系統資料流。
+          </p>
+        </div>
+
+        <div class="rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-800 p-5 space-y-2">
+          <div class="w-9 h-9 rounded-xl bg-emerald-100 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+            </svg>
+          </div>
+          <h3 class="font-bold text-base">系統穩定與版本維護</h3>
+          <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+            持續追蹤執行環境與套件版本更新，降低技術債並維持高可用性。
+          </p>
+        </div>
+
+        <div class="rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-800 p-5 space-y-2">
+          <div class="w-9 h-9 rounded-xl bg-amber-100 dark:bg-amber-950 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4" />
+            </svg>
+          </div>
+          <h3 class="font-bold text-base">資料正確性把關</h3>
+          <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+            嚴謹處理資料庫查詢與交易流程，確保日常營運數據一致且準確無誤。
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 專業技能區塊 -->
+    <section id="skills" class="scroll-mt-24 rounded-3xl bg-white dark:bg-slate-900/90 border border-slate-200/90 dark:border-slate-800 p-6 sm:p-10 shadow-sm space-y-6">
+      <div class="border-b border-slate-100 dark:border-slate-800 pb-4">
+        <p class="text-xs font-mono uppercase tracking-widest text-indigo-600 dark:text-indigo-400 font-semibold">
+          PROFESSIONAL SKILLS
+        </p>
+        <h2 class="text-xl sm:text-2xl font-bold tracking-tight mt-1">
+          專業技能
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 gap-4">
+        <!-- 技能項目 1 -->
+        <article class="rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-800 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex items-start gap-4">
+            <span class="shrink-0 w-9 h-9 rounded-xl bg-indigo-600 text-white font-mono font-bold text-sm flex items-center justify-center mt-0.5">
+              01
+            </span>
+            <p class="text-sm sm:text-base leading-relaxed text-slate-700 dark:text-slate-200">
+              熟悉 JavaScript、Node.js 與 MySQL 資料庫開發，並使用 Git、Postman 進行版控與測試。
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-1.5 sm:justify-end shrink-0 pl-13 sm:pl-0">
+            <span class="px-2.5 py-1 rounded-lg text-xs font-mono bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">JavaScript</span>
+            <span class="px-2.5 py-1 rounded-lg text-xs font-mono bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">Node.js</span>
+            <span class="px-2.5 py-1 rounded-lg text-xs font-mono bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">MySQL</span>
+            <span class="px-2.5 py-1 rounded-lg text-xs font-mono bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">Git</span>
+            <span class="px-2.5 py-1 rounded-lg text-xs font-mono bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">Postman</span>
+          </div>
+        </article>
+
+        <!-- 技能項目 2 -->
+        <article class="rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-800 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex items-start gap-4">
+            <span class="shrink-0 w-9 h-9 rounded-xl bg-emerald-600 text-white font-mono font-bold text-sm flex items-center justify-center mt-0.5">
+              02
+            </span>
+            <p class="text-sm sm:text-base leading-relaxed text-slate-700 dark:text-slate-200">
+              善用 AI 工具輔助開發，並堅持人工檢視與實測驗證以確保程式品質。
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-1.5 sm:justify-end shrink-0 pl-13 sm:pl-0">
+            <span class="px-2.5 py-1 rounded-lg text-xs font-mono bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">AI Workflow</span>
+            <span class="px-2.5 py-1 rounded-lg text-xs font-mono bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">Code Review</span>
+            <span class="px-2.5 py-1 rounded-lg text-xs font-mono bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">QA Testing</span>
+          </div>
+        </article>
+
+        <!-- 技能項目 3 -->
+        <article class="rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-800 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex items-start gap-4">
+            <span class="shrink-0 w-9 h-9 rounded-xl bg-amber-600 text-white font-mono font-bold text-sm flex items-center justify-center mt-0.5">
+              03
+            </span>
+            <p class="text-sm sm:text-base leading-relaxed text-slate-700 dark:text-slate-200">
+              持續精進 Python、AI 應用與雲端系統部署能力。
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-1.5 sm:justify-end shrink-0 pl-13 sm:pl-0">
+            <span class="px-2.5 py-1 rounded-lg text-xs font-mono bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">Python</span>
+            <span class="px-2.5 py-1 rounded-lg text-xs font-mono bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">AI Apps</span>
+            <span class="px-2.5 py-1 rounded-lg text-xs font-mono bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">Cloud Deploy</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 預約面試線上表單區塊 -->
+    <section id="interview-form-section" class="scroll-mt-24 rounded-3xl bg-white dark:bg-slate-900/90 border border-slate-200/90 dark:border-slate-800 p-6 sm:p-10 shadow-sm space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-4">
+        <div>
+          <p class="text-xs font-mono uppercase tracking-widest text-indigo-600 dark:text-indigo-400 font-semibold">
+            BOOK AN INTERVIEW
+          </p>
+          <h2 class="text-xl sm:text-2xl font-bold tracking-tight mt-1">
+            預約面試
+          </h2>
+        </div>
+        <span class="text-xs font-medium text-slate-500 dark:text-slate-400">
+          留下聯繫方式，我將儘速與您確認時段
+        </span>
+      </div>
+
+      <form id="interview-form" class="space-y-5" novalidate>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
+          <!-- 姓名 -->
+          <div class="space-y-1.5">
+            <label for="visitor-name" class="block text-sm font-semibold text-slate-700 dark:text-slate-200">
+              姓名 / 稱呼 <span class="text-rose-500" aria-hidden="true">*</span>
+            </label>
+            <input
+              id="visitor-name"
+              name="name"
+              type="text"
+              required
+              autocomplete="name"
+              placeholder="例如：王小明"
+              class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500 transition"
+            />
+          </div>
+
+          <!-- 公司 / 單位 -->
+          <div class="space-y-1.5">
+            <label for="visitor-company" class="block text-sm font-semibold text-slate-700 dark:text-slate-200">
+              公司 / 單位名稱
+            </label>
+            <input
+              id="visitor-company"
+              name="company"
+              type="text"
+              autocomplete="organization"
+              placeholder="例如：XX 科技有限公司"
+              class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500 transition"
+            />
+          </div>
+
+          <!-- 電子信箱 -->
+          <div class="space-y-1.5">
+            <label for="visitor-email" class="block text-sm font-semibold text-slate-700 dark:text-slate-200">
+              電子信箱 <span class="text-rose-500" aria-hidden="true">*</span>
+            </label>
+            <input
+              id="visitor-email"
+              name="email"
+              type="email"
+              required
+              autocomplete="email"
+              placeholder="hr@example.com"
+              class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500 transition"
+            />
+          </div>
+
+          <!-- 聯絡電話 / Line ID -->
+          <div class="space-y-1.5">
+            <label for="visitor-phone" class="block text-sm font-semibold text-slate-700 dark:text-slate-200">
+              聯絡電話 / Line ID
+            </label>
+            <input
+              id="visitor-phone"
+              name="phone"
+              type="text"
+              autocomplete="tel"
+              placeholder="例如：0912-345-678 或 Line ID"
+              class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500 transition"
+            />
+          </div>
+        </div>
+
+        <!-- 希望面試時段 -->
+        <div class="space-y-1.5">
+          <label for="visitor-time" class="block text-sm font-semibold text-slate-700 dark:text-slate-200">
+            希望面試時段
+          </label>
+          <input
+            id="visitor-time"
+            name="preferredTime"
+            type="datetime-local"
+            class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 dark:[color-scheme:dark] focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500 transition"
+          />
+        </div>
+
+        <!-- 備註訊息 -->
+        <div class="space-y-1.5">
+          <label for="visitor-message" class="block text-sm font-semibold text-slate-700 dark:text-slate-200">
+            面試職務或備註訊息
+          </label>
+          <textarea
+            id="visitor-message"
+            name="message"
+            rows="3"
+            placeholder="歡迎簡述職缺方向、團隊介紹或想討論的內容..."
+            class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500 transition resize-y"
+          ></textarea>
+        </div>
+
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+          <p id="form-status" role="status" aria-live="polite" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 min-h-[1.25rem]"></p>
+          <button
+            id="interview-submit-btn"
+            type="submit"
+            class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 disabled:cursor-not-allowed dark:bg-indigo-500 dark:hover:bg-indigo-400 text-white shadow-sm transition cursor-pointer shrink-0"
+          >
+            <span>送出預約資訊</span>
+          </button>
+        </div>
+      </form>
+    </section>
+
+  </main>
+
+  <!-- 頁尾與手機快速導覽 -->
+  <footer class="border-t border-slate-200/80 dark:border-slate-800/80 py-8 px-4 sm:px-6 text-center text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+    <div class="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
+      <p>Web &amp; Backend Software Engineer · 個人技術簡介</p>
+      <div class="flex items-center gap-4">
+        <a href="#about" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition">身份背景</a>
+        <a href="#responsibilities" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition">職責貢獻</a>
+        <a href="#skills" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition">專業技能</a>
+        <a href="#interview-form-section" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition">預約面試</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const dom = {
+        musicPlayer: document.getElementById('bg-music-player'),
+        musicToggleBtn: document.getElementById('music-toggle-btn'),
+        musicEqIcon: document.getElementById('music-eq-icon'),
+        musicBtnLabel: document.getElementById('music-btn-label'),
+        themeToggleBtn: document.getElementById('theme-toggle-btn'),
+        themeIconSlot: document.getElementById('theme-icon-slot'),
+        themeLabel: document.getElementById('theme-label'),
+        toastBanner: document.getElementById('toast-banner'),
+        bookInterviewBtn: document.getElementById('book-interview-btn'),
+        interviewSection: document.getElementById('interview-form-section'),
+        interviewForm: document.getElementById('interview-form'),
+        interviewSubmitBtn: document.getElementById('interview-submit-btn'),
+        formStatus: document.getElementById('form-status'),
+        visitorNameInput: document.getElementById('visitor-name')
+      };
+
+      const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw6pownKyUD4IXhEIX4dSIYQQ3FWt2W572CoqCCL_ucPE7Hsp05kI-Jb7Bb35D2ronhZA/exec';
+
+      let isMusicPlaying = false;
+      let toastTimer = null;
+
+      // 顯示非干擾式提示訊息
+      function showToast(message) {
+        dom.toastBanner.textContent = message;
+        dom.toastBanner.classList.remove('hidden');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          dom.toastBanner.classList.add('hidden');
+        }, 2200);
+      }
+
+      // 更新背景音樂按鈕外觀
+      function renderMusicUI() {
+        dom.musicToggleBtn.setAttribute('aria-pressed', String(isMusicPlaying));
+        if (isMusicPlaying) {
+          dom.musicBtnLabel.textContent = '音樂開';
+          dom.musicToggleBtn.className =
+            'inline-flex items-center gap-2 px-3 py-2 sm:px-3.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white border border-indigo-600 shadow-sm transition cursor-pointer';
+          dom.musicEqIcon.innerHTML = `
+            <span class="eq-bar-1 w-0.5 bg-white rounded-full"></span>
+            <span class="eq-bar-2 w-0.5 bg-white rounded-full"></span>
+            <span class="eq-bar-3 w-0.5 bg-white rounded-full"></span>
+          `;
+        } else {
+          dom.musicBtnLabel.textContent = '音樂關';
+          dom.musicToggleBtn.className =
+            'inline-flex items-center gap-2 px-3 py-2 sm:px-3.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-900 dark:hover:bg-slate-800 border border-slate-200/90 dark:border-slate-800 text-slate-700 dark:text-slate-200 transition cursor-pointer';
+          dom.musicEqIcon.innerHTML = `
+            <span class="w-0.5 h-1.5 bg-slate-400 dark:bg-slate-500 rounded-full"></span>
+            <span class="w-0.5 h-2.5 bg-slate-400 dark:bg-slate-500 rounded-full"></span>
+            <span class="w-0.5 h-1.5 bg-slate-400 dark:bg-slate-500 rounded-full"></span>
+          `;
+        }
+      }
+
+      // 切換背景音樂播放與暫停
+      async function toggleBackgroundMusic() {
+        try {
+          if (!isMusicPlaying) {
+            dom.musicPlayer.volume = 0.65;
+            await dom.musicPlayer.play();
+            isMusicPlaying = true;
+            renderMusicUI();
+            showToast('背景音樂已開啟');
+          } else {
+            dom.musicPlayer.pause();
+            isMusicPlaying = false;
+            renderMusicUI();
+            showToast('背景音樂已關閉');
+          }
+        } catch (err) {
+          isMusicPlaying = false;
+          renderMusicUI();
+          showToast('無法播放音訊，請再點擊一次確認');
+        }
+      }
+
+      // 更新深色 / 淺色主題按鈕外觀
+      function renderThemeUI() {
+        const isDark = document.documentElement.classList.contains('dark');
+        dom.themeLabel.textContent = isDark ? '淺色' : '深色';
+        dom.themeIconSlot.innerHTML = isDark
+          ? `<svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`
+          : `<svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3a7 7 0 009.79 9.79z"/></svg>`;
+      }
+
+      // 初始化主題（預設為淺色模式，若使用者曾手動儲存偏好則依其設定）
+      function initTheme() {
+        const savedTheme = localStorage.getItem('engineer-portfolio-theme');
+        if (savedTheme === 'dark') {
+          document.documentElement.classList.add('dark');
+        } else {
+          document.documentElement.classList.remove('dark');
+        }
+        renderThemeUI();
+      }
+
+      // 切換主題
+      function toggleTheme() {
+        const isDark = document.documentElement.classList.toggle('dark');
+        localStorage.setItem('engineer-portfolio-theme', isDark ? 'dark' : 'light');
+        renderThemeUI();
+      }
+
+      // 設定表單狀態提示文字
+      function setFormStatus(message, isError = false) {
+        dom.formStatus.textContent = message;
+        dom.formStatus.className = isError
+          ? 'text-xs sm:text-sm text-rose-600 dark:text-rose-400 font-medium min-h-[1.25rem]'
+          : 'text-xs sm:text-sm text-emerald-600 dark:text-emerald-400 font-medium min-h-[1.25rem]';
+      }
+
+      // 跳轉至頁面下方預約面試表單
+      function scrollToInterviewForm() {
+        dom.interviewSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        setTimeout(() => {
+          dom.visitorNameInput.focus({ preventScroll: true });
+        }, 450);
+      }
+
+      // 送出表單資料至 Google Apps Script（使用 text/plain 避開 CORS preflight）
+      async function handleInterviewSubmit(event) {
+        event.preventDefault();
+
+        if (!dom.interviewForm.checkValidity()) {
+          dom.interviewForm.reportValidity();
+          setFormStatus('請先填寫必填欄位（姓名與有效電子信箱）。', true);
+          return;
+        }
+
+        if (!GAS_WEB_APP_URL || GAS_WEB_APP_URL === 'YOUR_GAS_WEB_APP_URL') {
+          setFormStatus('尚未設定 Google Apps Script Web App 網址，請先完成部署並填入 GAS_WEB_APP_URL。', true);
+          showToast('請先設定 GAS Web App 網址');
+          return;
+        }
+
+        const formData = new FormData(dom.interviewForm);
+        const rawPreferredTime = (formData.get('preferredTime') || '').toString().trim();
+        const payload = {
+          name: (formData.get('name') || '').toString().trim(),
+          company: (formData.get('company') || '').toString().trim(),
+          email: (formData.get('email') || '').toString().trim(),
+          phone: (formData.get('phone') || '').toString().trim(),
+          preferredTime: rawPreferredTime.replace('T', ' '),
+          message: (formData.get('message') || '').toString().trim()
+        };
+
+        dom.interviewSubmitBtn.disabled = true;
+        dom.interviewSubmitBtn.textContent = '送出中...';
+        setFormStatus('');
+
+        try {
+          const response = await fetch(GAS_WEB_APP_URL, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'text/plain;charset=utf-8'
+            },
+            body: JSON.stringify(payload)
+          });
+
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+          }
+
+          const result = await response.json();
+          if (!result.ok) {
+            throw new Error(result.error || '寫入試算表失敗');
+          }
+
+          dom.interviewForm.reset();
+          setFormStatus('已成功送出預約資訊，感謝您的聯繫！');
+          showToast('預約資訊已送出');
+        } catch (err) {
+          setFormStatus('送出失敗，請稍後再試或檢查 GAS 部署權限設定。', true);
+          showToast('送出失敗，請稍後再試');
+        } finally {
+          dom.interviewSubmitBtn.disabled = false;
+          dom.interviewSubmitBtn.textContent = '送出預約資訊';
+        }
+      }
+
+      // 綁定互動事件
+      dom.musicToggleBtn.addEventListener('click', toggleBackgroundMusic);
+      dom.themeToggleBtn.addEventListener('click', toggleTheme);
+      dom.bookInterviewBtn.addEventListener('click', scrollToInterviewForm);
+      dom.interviewForm.addEventListener('submit', handleInterviewSubmit);
+
+      dom.musicPlayer.addEventListener('ended', () => {
+        if (!dom.musicPlayer.loop) {
+          isMusicPlaying = false;
+          renderMusicUI();
+        }
+      });
+
+      // 設定希望面試時段最小值為目前本地時間
+      function initInterviewTimeMin() {
+        const visitorTimeInput = document.getElementById('visitor-time');
+        if (!visitorTimeInput) return;
+        const now = new Date();
+        now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+        visitorTimeInput.min = now.toISOString().slice(0, 16);
+      }
+
+      // 初始化
+      initTheme();
+      renderMusicUI();
+      initInterviewTimeMin();
+    })();
+  </script>
+</body>
+</html>
